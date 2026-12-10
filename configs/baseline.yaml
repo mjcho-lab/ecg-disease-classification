@@ -1,0 +1,4 @@
+models: [prevalence, logistic]
+seed: 42
+threads: 2
+logistic_c: 1.0

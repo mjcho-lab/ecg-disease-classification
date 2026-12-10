@@ -1,0 +1,5 @@
+threshold: 0.5
+reliability_bins: 15
+bootstrap_iterations: 500
+bootstrap_seed: 1729
+minimum_subgroup_label_count: 10
