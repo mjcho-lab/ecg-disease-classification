@@ -25,10 +25,12 @@ def fit_calibrators(labels: np.ndarray, logits: np.ndarray) -> dict:
     if not temperature.success:
         raise RuntimeError(temperature.message)
 
-    def platt_objective(parameters: np.ndarray, x: np.ndarray, y: np.ndarray):
+    def platt_objective(
+        parameters: np.ndarray, x: np.ndarray, y: np.ndarray
+    ) -> tuple[float, np.ndarray]:
         z = parameters[0] * x + parameters[1]
         residual = expit(z) - y
-        return binary_loss(y, z).mean(), np.array([(residual * x).mean(), residual.mean()])
+        return float(binary_loss(y, z).mean()), np.array([(residual * x).mean(), residual.mean()])
 
     slopes, intercepts = [], []
     for x, y in zip(logits.T, labels.T):

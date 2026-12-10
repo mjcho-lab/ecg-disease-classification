@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -49,9 +50,10 @@ def freeze(run: Path, cache: Path, protocol: dict) -> None:
             name: artifact_digest(run / name / "training.json") for name in MODEL_NAMES
         },
     }
-    temporary = output.with_suffix(".tmp")
-    temporary.write_text(json.dumps(lock, indent=2) + "\n")
-    temporary.replace(output)
+    with tempfile.TemporaryDirectory(dir=run) as temporary:
+        candidate = Path(temporary) / output.name
+        candidate.write_text(json.dumps(lock, indent=2) + "\n")
+        output.hardlink_to(candidate)
     print(f"Locked evaluation protocol. Primary model by validation AUROC: {primary}.")
 
 

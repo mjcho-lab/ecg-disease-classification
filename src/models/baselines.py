@@ -4,7 +4,7 @@ import numpy as np
 from scipy.special import logit
 from sklearn.linear_model import LogisticRegression
 from sklearn.multioutput import MultiOutputClassifier
-from sklearn.pipeline import make_pipeline
+from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.data.ptbxl import FS
@@ -33,7 +33,7 @@ def signal_features(signals: np.ndarray) -> np.ndarray:
     return np.concatenate(batches)
 
 
-def fit_logistic(signals: np.ndarray, labels: np.ndarray, c: float, seed: int):
+def fit_logistic(signals: np.ndarray, labels: np.ndarray, c: float, seed: int) -> Pipeline:
     """Fit feature scaling and the one-vs-rest heads on the supplied train split."""
     pipeline = make_pipeline(
         StandardScaler(),
@@ -42,7 +42,7 @@ def fit_logistic(signals: np.ndarray, labels: np.ndarray, c: float, seed: int):
     return pipeline.fit(signal_features(signals), labels)
 
 
-def baseline_logits(model_name: str, fitted, signals: np.ndarray) -> np.ndarray:
+def baseline_logits(model_name: str, fitted: np.ndarray | Pipeline, signals: np.ndarray) -> np.ndarray:
     """Return raw logistic margins or broadcast the fitted training prevalence."""
     if model_name == "prevalence":
         return np.broadcast_to(logit(fitted), (len(signals), len(fitted))).copy()

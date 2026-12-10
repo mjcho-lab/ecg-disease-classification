@@ -1,12 +1,12 @@
 """Fit models with the training partition and select epochs using validation AUROC."""
 
 import hashlib
+import os
 import random
 from pathlib import Path
 
 import numpy as np
 import torch
-from scipy.special import expit
 from sklearn.metrics import roc_auc_score
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
@@ -34,6 +34,7 @@ class WaveformDataset(Dataset):
 
 
 def set_up(seed: int, requested: str, threads: int) -> torch.device:
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -116,7 +117,3 @@ def predict_network(model: str, checkpoint: Path, split: Split, normalization: d
 def artifact_digest(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def raw_probabilities(logits: np.ndarray) -> np.ndarray:
-    return expit(np.asarray(logits, dtype=np.float64))

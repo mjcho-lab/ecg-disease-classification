@@ -17,10 +17,13 @@ METADATA = {"ptbxl_database.csv", "scp_statements.csv", "LICENSE.txt"}
 def download(archive: Path) -> None:
     """Write to a temporary file so interrupted downloads cannot masquerade as archives."""
     archive.parent.mkdir(parents=True, exist_ok=True)
-    partial = archive.with_suffix(".zip.part")
-    with urllib.request.urlopen(URL, timeout=120) as response, partial.open("wb") as file:
-        shutil.copyfileobj(response, file, length=1024 * 1024)
-    partial.replace(archive)
+    with tempfile.TemporaryDirectory(dir=archive.parent) as temporary:
+        partial = Path(temporary) / archive.name
+        with urllib.request.urlopen(URL, timeout=120) as response, partial.open("wb") as file:
+            shutil.copyfileobj(response, file, length=1024 * 1024)
+        with zipfile.ZipFile(partial) as zipped:
+            zipped.getinfo(f"{ROOT}/SHA256SUMS.txt")
+        partial.replace(archive)
 
 
 def extract(archive: Path, destination: Path) -> None:
